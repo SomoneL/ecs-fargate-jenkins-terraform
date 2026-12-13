@@ -1,6 +1,6 @@
-# **Tech Challenge 1**
+# **Containerized Web App on ECS Fargate with Jenkins CI/CD**
 
-DevOps Tech Challenge — React frontend and Express backend deployed to AWS ECS Fargate with Terraform and Jenkins
+React frontend and Express backend deployed to AWS ECS Fargate, with infrastructure in Terraform and a Jenkins pipeline.
 
 <h2>Overview</h2>
 
@@ -8,16 +8,9 @@ A React frontend and an Express backend, each containerized with Docker and depl
 
 The frontend is publicly reachable through an Application Load Balancer, which also routes `/api*` traffic to the backend target group. Both services scale from 1 to 4 tasks at 50% CPU utilization.
 
-<b>Frontend:</b> [http://devops-challenge-alb-1850196483.us-east-1.elb.amazonaws.com]
-
-<b>Jenkins:</b> http://JENKINS_ELASTIC_IP:8080
-
-<img width="635" height="119" alt="Screenshot 2026-09-01 at 9 19 57 PM" src="https://github.com/user-attachments/assets/81d642bd-56bd-4815-96ea-7b36b46fff87" />
-
-
 <br />
 
-<h2>Requirements Met</h2>
+<h2>What It Does</h2>
 
 <ul>
   <li><b>Jenkins server</b> on AWS, publicly accessible over the internet</li>
