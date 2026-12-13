@@ -199,7 +199,7 @@ Add a GitHub webhook pointing at `http://JENKINS_ELASTIC_IP:8080/github-webhook/
 After the first Terraform apply, update both config files with the real ALB DNS name and commit. This triggers the pipeline, which rebuilds both images with the correct values baked in.
 
 <ul>
-  <li><code>frontend/src/config.js</code> → <code>http://<ALB_DNS_NAME></code></li>
+  <li><code>frontend/src/config.js</code> → <code>http://&lt;ALB_DNS_NAME&gt;</code></li>
   <li><code>backend/config.js</code> → same ALB DNS name, used as the <code>Access-Control-Allow-Origin</code> value</li>
 </ul>
 
