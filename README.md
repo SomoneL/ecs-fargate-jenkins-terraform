@@ -1,4 +1,4 @@
-# **Containerized Web App on ECS Fargate with Jenkins CI/CD**
+# Containerized Web App on ECS Fargate with Jenkins CI/CD
 
 React frontend and Express backend deployed to AWS ECS Fargate, with infrastructure in Terraform and a Jenkins pipeline.
 
@@ -38,9 +38,9 @@ Internet
 <ul>
   <li><b>VPC</b> 10.0.0.0/16 with two public and two private subnets across two availability zones</li>
   <li><b>Internet Gateway</b> for public subnet access; <b>NAT Gateway</b> giving private subnets outbound-only access</li>
-  <li><b>ECS cluster</b> devops-challenge-cluster running on Fargate, no EC2 management required</li>
-  <li><b>ECR repositories</b> devops-challenge-frontend and devops-challenge-backend</li>
-  <li><b>Application Load Balancer</b> devops-challenge-alb, internet-facing, with path-based routing rules</li>
+  <li><b>ECS cluster</b> ecs-app-cluster running on Fargate, no EC2 management required</li>
+  <li><b>ECR repositories</b> ecs-app-frontend and ecs-app-backend</li>
+  <li><b>Application Load Balancer</b> ecs-app-alb, internet-facing, with path-based routing rules</li>
   <li><b>Auto Scaling</b> target tracking policies at 50% CPU, 1 minimum and 4 maximum tasks</li>
   <li><b>CloudWatch Log Groups</b> for container logs from both services</li>
   <li><b>IAM roles</b> — separate task execution role (ECR pull and log writes) and task role (application permissions)</li>
@@ -106,8 +106,8 @@ Jenkinsfile               Five-stage CI/CD pipeline
 <h3>Step 1: Clone the repository</h3>
 
 ```bash
-git clone https://github.com/SomoneL/devops-tech-challenge-1.git
-cd devops-tech-challenge-1
+git clone https://github.com/SomoneL/ecs-fargate-jenkins-terraform.git
+cd ecs-fargate-jenkins-terraform
 nvm use 16
 ```
 
@@ -184,13 +184,13 @@ sudo docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 <b>Credentials:</b>
 
 <ul>
-  <li><code>github-pat</code> — username and Personal Access Token, required because the repository is private</li>
+  <li><code>github-pat</code> — username and Personal Access Token, required if the repository is private</li>
   <li><code>aws-credentials</code> — AWS Credentials type, an access key scoped to ECR push and ECS update permissions</li>
 </ul>
 
 <h3>Step 3: Configure the pipeline job</h3>
 
-New Item → Pipeline, named `devops-tech-challenge-pipeline`. Under Pipeline, set Definition to **Pipeline script from SCM**, SCM to Git, point it at the repository with the `github-pat` credential, branch specifier `*/main`, script path `Jenkinsfile`.
+New Item → Pipeline, named `ecs-app-pipeline`. Under Pipeline, set Definition to **Pipeline script from SCM**, SCM to Git, point it at the repository with the `github-pat` credential, branch specifier `*/main`, script path `Jenkinsfile`.
 
 Add a GitHub webhook pointing at `http://JENKINS_ELASTIC_IP:8080/github-webhook/` so every push to `main` triggers a build.
 
@@ -199,7 +199,7 @@ Add a GitHub webhook pointing at `http://JENKINS_ELASTIC_IP:8080/github-webhook/
 After the first Terraform apply, update both config files with the real ALB DNS name and commit. This triggers the pipeline, which rebuilds both images with the correct values baked in.
 
 <ul>
-  <li><code>frontend/src/config.js</code> → <code>http://devops-challenge-alb-1218229428.us-east-1.elb.amazonaws.com</code></li>
+  <li><code>frontend/src/config.js</code> → <code>http://<ALB_DNS_NAME></code></li>
   <li><code>backend/config.js</code> → same ALB DNS name, used as the <code>Access-Control-Allow-Origin</code> value</li>
 </ul>
 
@@ -218,7 +218,7 @@ These values are compiled into the image at build time, so changing them require
   <li><code>alb.tf</code> — load balancer, two target groups with health checks, listener and path-based routing rules</li>
   <li><code>autoscaling.tf</code> — target tracking policies on ECS service CPU</li>
   <li><code>jenkins.tf</code> — the Jenkins EC2 instance and its Elastic IP</li>
-  <li><code>variables.tf</code> — every tunable value, defaulted to the challenge spec: CPU 512, memory 1024, min 1, desired 1, max 4, CPU threshold 50</li>
+  <li><code>variables.tf</code> — every tunable value, defaulted to the project spec: CPU 512, memory 1024, min 1, desired 1, max 4, CPU threshold 50</li>
   <li><code>outputs.tf</code> — VPC and subnet IDs, ECR repository URLs, ALB DNS name, Jenkins IP</li>
 </ul>
 
@@ -258,7 +258,7 @@ Builds trigger automatically on push to `main` through the GitHub webhook.
 <h2>Load Testing and Scaling Results</h2>
 
 ```bash
-siege -c 250 -t 2M http://devops-challenge-alb-1218229428.us-east-1.elb.amazonaws.com
+siege -c 250 -t 2M http://<ALB_DNS_NAME>
 ```
 <img width="1266" height="1514" alt="08-siege-results" src="https://github.com/user-attachments/assets/c02ab5fc-9bb6-45d8-8c9d-6d832fef61cf" />
 
@@ -266,8 +266,8 @@ siege -c 250 -t 2M http://devops-challenge-alb-1218229428.us-east-1.elb.amazonaw
 
 ```bash
 watch -n 10 "aws ecs describe-services \
-  --cluster devops-challenge-cluster \
-  --services devops-challenge-frontend-service devops-challenge-backend-service \
+  --cluster ecs-app-cluster \
+  --services ecs-app-frontend-service ecs-app-backend-service \
   --region us-east-1 \
   --query 'services[*].{Name:serviceName,Running:runningCount,Desired:desiredCount,Pending:pendingCount}'"
 ```
@@ -330,10 +330,4 @@ If destroy stalls on subnet deletion, an ENI is still attached. Check for linger
 
 <br />
 
-<h2>Submission</h2>
 
-<ul>
-  <li>Private GitHub repository, shared with michaeltayo96@outlook.com as a collaborator</li>
-  <li>Frontend URL and Jenkins URL with credentials provided in the submission form</li>
-  <li>Jenkins infrastructure documented above as required by the challenge brief</li>
-</ul>

@@ -3,8 +3,8 @@ pipeline {
 
     environment {
         AWS_REGION = 'us-east-1'
-        FRONTEND_REPO = '318630425437.dkr.ecr.us-east-1.amazonaws.com/devops-challenge-frontend'
-        BACKEND_REPO  = '318630425437.dkr.ecr.us-east-1.amazonaws.com/devops-challenge-backend'
+        FRONTEND_REPO = '<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ecs-app-frontend'
+        BACKEND_REPO  = '<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ecs-app-backend'
     }
 
     stages {
@@ -56,8 +56,8 @@ pipeline {
                 withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-credentials']]) {
                     script {
                         sh '''
-                            aws ecs update-service --cluster devops-challenge-cluster --service devops-challenge-frontend-service --force-new-deployment --region $AWS_REGION
-                            aws ecs update-service --cluster devops-challenge-cluster --service devops-challenge-backend-service --force-new-deployment --region $AWS_REGION
+                            aws ecs update-service --cluster ecs-app-cluster --service ecs-app-frontend-service --force-new-deployment --region $AWS_REGION
+                            aws ecs update-service --cluster ecs-app-cluster --service ecs-app-backend-service --force-new-deployment --region $AWS_REGION
                         '''
                     }
                 }
