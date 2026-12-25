@@ -1,5 +1,9 @@
 # Containerized Web App on ECS Fargate with Jenkins CI/CD
 
+## Architecture
+
+![Architecture](docs/architecture.png)
+
 React frontend and Express backend deployed to AWS ECS Fargate, with infrastructure in Terraform and a Jenkins pipeline.
 
 <h2>Overview</h2>
